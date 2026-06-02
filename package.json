@@ -1,6 +1,14 @@
 {
   "name": "@rezamonangg/pi-code-preview",
   "version": "0.1.4",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rezamonangg/pi-code-preview.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rezamonangg/pi-code-preview/issues"
+  },
+  "homepage": "https://github.com/rezamonangg/pi-code-preview#readme",
   "publishConfig": {
     "access": "public"
   },
