@@ -161,12 +161,14 @@ function renderCodeBlock(lines: string[], lang: string | undefined, width: numbe
 	}
 
 	// Content: │ code padded │
-	for (const line of highlighted) {
+	for (const rawLine of highlighted) {
+		const line = rawLine.replace(/\t/g, "    ");
 		const visibleLen = stripAnsi(line).length;
-		const pad = Math.max(0, innerWidth - visibleLen);
+		const content = visibleLen > innerWidth ? truncateAnsiLine(line, innerWidth - 1) : line;
+		const pad = Math.max(0, innerWidth - stripAnsi(content).length);
 		output.push(
 			theme.fg("mdCodeBlockBorder", "│ ") +
-			line +
+			content +
 			" ".repeat(pad) +
 			theme.fg("mdCodeBlockBorder", " │"),
 		);
@@ -216,6 +218,38 @@ function wrapPlain(text: string, width: number): string[] {
 	}
 	if (current.length > 0) lines.push(current);
 	return lines;
+}
+
+function truncateAnsiLine(text: string, maxWidth: number): string {
+	let visible = 0;
+	let result = "";
+	let i = 0;
+	while (i < text.length && visible < maxWidth) {
+		// Preserve ANSI SGR sequences (ESC [ ... m)
+		if (text.charCodeAt(i) === 0x1b && text[i + 1] === "[") {
+			const end = text.indexOf("m", i + 2);
+			if (end !== -1) {
+				result += text.slice(i, end + 1);
+				i = end + 1;
+				continue;
+			}
+		}
+		const char = text[i];
+		if (char === "\t") {
+			const spacesNeeded = Math.min(4, maxWidth - visible);
+			result += " ".repeat(spacesNeeded);
+			visible += spacesNeeded;
+			i++;
+			continue;
+		}
+		result += char;
+		visible++;
+		i++;
+	}
+	if (i < text.length) {
+		result += "\u001b[0m…";
+	}
+	return result;
 }
 
 function titleLine(label: string, width: number, corner: "╭" | "╰"): string {
