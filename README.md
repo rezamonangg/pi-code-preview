@@ -6,16 +6,8 @@
 
 ## Install
 
-From the repository root:
-
 ```bash
-pi install .
-```
-
-For worktree testing (install the package directory, not the repository root):
-
-```bash
-pi install ~/Projects/Code/Personal/monang/pi-code-preview/.worktree/fix/border-alignment-and-readme
+pi install npm:@rezamonangg/pi-code-preview
 ```
 
 Then reload Pi:
@@ -23,6 +15,24 @@ Then reload Pi:
 ```text
 /reload
 ```
+
+Works immediately — no API keys or config files needed. Once reloaded, every assistant response that contains markdown or fenced code blocks is rendered as a theme-aware preview widget above the editor.
+
+Requires Pi with extension support (`@earendil-works/pi-coding-agent` v0.37.3+ and `@earendil-works/pi-tui`).
+
+## Quick start
+
+Send a prompt that returns a fenced code block and watch the preview widget appear above the editor:
+
+```text
+Show me a TypeScript hello-world function with a doc comment
+```
+
+You should see a compact, syntax-highlighted panel rendered with your active Pi theme. The widget clears automatically at the start of the next turn.
+
+Preview of the widget in action:
+
+<img src="assets/screenshot.png" alt="pi-code-preview screenshot" width="700">
 
 ## What it does
 
@@ -39,6 +49,8 @@ No command required. Once installed and reloaded, send any prompt that returns m
 
 Example response content:
 
+**TypeScript**
+
 ````markdown
 ## Example
 
@@ -48,6 +60,39 @@ function greet(name: string): string {
 }
 ```
 ````
+
+**Python**
+
+````markdown
+## Example
+
+```py
+def greet(name: str) -> str:
+    return f"Hello, {name}!"
+```
+````
+
+Rendered preview:
+
+<img src="assets/screenshot-python.png" alt="Python preview example" width="700">
+
+**YAML**
+
+````markdown
+## Example
+
+```yaml
+name: greet
+inputs:
+  name:
+    type: string
+    required: true
+```
+````
+
+Rendered preview:
+
+<img src="assets/screenshot-yaml.png" alt="YAML preview example" width="700">
 
 ## Known limits
 
