@@ -6,6 +6,8 @@ const DEFAULT_WIDTH = 88;
 const MIN_WIDTH = 40;
 const MAX_WIDTH = 120;
 const MAX_LINES = 80;
+const MAX_INPUT_CHARS = 4000;
+const MAX_INPUT_LINES = 200;
 
 type Theme = ExtensionContext["ui"]["theme"];
 
@@ -23,15 +25,29 @@ export default function piCodePreview(pi: ExtensionAPI): void {
 		const text = getLastAssistantText(event);
 		if (text.trim().length < 10) return;
 
+		// Skip preview for massive messages to avoid blocking the TUI thread
+		if (text.length > MAX_INPUT_CHARS || text.split("\n").length > MAX_INPUT_LINES) {
+			return;
+		}
+
 		lastPreview = text;
 		ctx.ui.setWidget(
 			WIDGET_KEY,
-			(_tui, theme) => ({
-				render(width = DEFAULT_WIDTH) {
-					return renderMarkdownPreview(lastPreview, clampWidth(width), theme);
-				},
-				invalidate() {},
-			}),
+			(_tui, theme) => {
+				const cache = new Map<number, string[]>();
+				return {
+					render(width = DEFAULT_WIDTH) {
+						const w = clampWidth(width);
+						if (!cache.has(w)) {
+							cache.set(w, renderMarkdownPreview(lastPreview, w, theme));
+						}
+						return cache.get(w)!;
+					},
+					invalidate() {
+						cache.clear();
+					},
+				};
+			},
 			{ placement: "aboveEditor" },
 		);
 	});
